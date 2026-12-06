@@ -1,5 +1,5 @@
 # Stage 1: Build the application
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 
 # Copy the source code into the container
@@ -7,11 +7,11 @@ COPY sharpsnmplib-samples/ ./
 
 # Publish both snmpd and snmptrapd projects into separate publish folders
 # Target .NET 9 explicitly so only net9.0 binaries are produced for the runtime image
-RUN dotnet publish ./Samples/CSharpCore/snmpd/snmpd.csproj -c Release -f net9.0 -o /app/publish/snmpd \
- && dotnet publish ./Samples/CSharpCore/snmptrapd/snmptrapd.csproj -c Release -f net9.0 -o /app/publish/snmptrapd
+RUN dotnet publish ./Samples/CSharpCore/snmpd/snmpd.csproj -c Release -f net10.0 -o /app/publish/snmpd \
+ && dotnet publish ./Samples/CSharpCore/snmptrapd/snmptrapd.csproj -c Release -f net10.0 -o /app/publish/snmptrapd
 
 # Stage 2: Create the runtime image
-FROM mcr.microsoft.com/dotnet/runtime:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
 WORKDIR /app
 
 # Copy the build artifacts from the previous stage (both apps)
@@ -24,7 +24,7 @@ EXPOSE 162/udp
 # Metadata indicating an image maintainer
 LABEL maintainer="support@lextudio.com"
 LABEL description="Docker image for running snmpd and snmptrapd (C# SNMP Daemons)"
-LABEL version="1.1"
+LABEL version="1.2"
 
 # Default: enable snmptrapd (set SNMPTRAPD_ENABLED=0 or false to disable)
 ENV SNMPTRAPD_ENABLED=1
